@@ -185,6 +185,7 @@
   "notes_empty_subtitle": "Halte Beobachtungen, Stimmung und Fragen fest.",
   "notes_empty_title": "Keine Notizen",
   "notifications": "Benachrichtigungen",
+  "notifications_blocked": "Benachrichtigungen sind im System blockiert. Aktiviere sie in den Android-Einstellungen.",
   "notifications_enabled": "Benachrichtigungen aktiviert",
   "notifications_subtitle": "Hinweis zum Fastenende und dauerhafter Fortschritt in der Statusleiste.",
   "now": "jetzt",

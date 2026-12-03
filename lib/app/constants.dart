@@ -1,12 +1,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const appName = 'Czas na Post';
-  static const appVersion = '0.6.4';
-  static const databaseName = 'czas_na_post_db';
-  static const defaultTargetHours = 16;
-  static const defaultWaterGoalMl = 2000;
-  static const defaultSodiumGoalMg = 2000;
-  static const defaultPotassiumGoalMg = 3000;
-  static const defaultMagnesiumGoalMg = 400;
+  /// Shown in Settings; keep it in sync with pubspec.yaml
+  /// (test/version_consistency_test.dart enforces this).
+  static const appVersion = '0.6.5';
 }

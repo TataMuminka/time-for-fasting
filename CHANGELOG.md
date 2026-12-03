@@ -1,5 +1,18 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.6.5+13 — 2026-12-03
+
+### Naprawione
+- **Uszkodzony backup daje czytelny komunikat.** Pusty lub powtórzony identyfikator w pliku kończył się surowym błędem SQLite; teraz import odrzuca plik przed zapisem z komunikatem „Plik backupu jest uszkodzony…”. Dodano też limit 200 000 rekordów.
+- **Odmowa zgody na powiadomienia nie włącza przełącznika.** Jeśli Android odmówi, ustawienie zostaje wyłączone, a użytkownik widzi wyjaśnienie — zamiast przełącznika „włączone” i ciszy.
+
+### Usunięte
+- Nieosiągalny kod onboardingu (~1000 linii ekranów, do których nie prowadziła żadna trasa).
+- Nieużywane stałe (`databaseName`, `appName`, cele wody i elektrolitów), dziewięć martwych metod mostka natywnego oraz `resetOnboarding`.
+
+### Jakość
+- `flutter test` 91/91 (nowy test walidacji backupu).
+
 ## 0.6.4+12 — 2026-12-03
 
 ### Naprawione

@@ -179,11 +179,6 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  Future<void> resetOnboarding() async {
-    onboardingComplete = false;
-    await _settings.setOnboardingComplete(false);
-    notifyListeners();
-  }
 
   MeasurementUnits get measurementUnits => MeasurementUnits(unitSystem);
 

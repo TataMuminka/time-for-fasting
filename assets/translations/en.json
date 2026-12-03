@@ -185,6 +185,7 @@
   "notes_empty_subtitle": "Record observations, mood and questions.",
   "notes_empty_title": "No notes",
   "notifications": "Notifications",
+  "notifications_blocked": "Notifications are blocked in the system. Enable them in Android settings.",
   "notifications_enabled": "Notifications enabled",
   "notifications_subtitle": "Fast completion alert and persistent progress in the status bar.",
   "now": "now",

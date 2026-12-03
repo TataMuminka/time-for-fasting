@@ -57,6 +57,10 @@ class BackupService {
   static const formatVersion = 1;
   static const maxFileBytes = 50 * 1024 * 1024;
 
+  /// A 50 MB file of empty objects would still be hundreds of thousands of
+  /// inserts; reject it before touching the database.
+  static const maxRecords = 200000;
+
   Future<Map<String, dynamic>> buildBackup() async {
     final fasts = (await _db.select(_db.fasts).get()).map(fastFromRow);
     final plans = (await _db.select(_db.plans).get()).map(planFromRow);
@@ -177,6 +181,35 @@ class BackupService {
     final config = _list(data['config']).map(_configFromJson).toList();
     final feedback = _list(data['feedback']).map(_feedbackFromJson).toList();
 
+    final total =
+        fasts.length +
+        plans.length +
+        templates.length +
+        weights.length +
+        water.length +
+        electrolytes.length +
+        blood.length +
+        body.length +
+        notes.length +
+        config.length +
+        feedback.length;
+    if (total > maxRecords) {
+      throw BackupException(
+        'Plik backupu zawiera zbyt wiele rekordów ($total, limit $maxRecords).',
+      );
+    }
+    _requireValidIds('fasts', fasts.map((entry) => entry.uid));
+    _requireValidIds('plans', plans.map((entry) => entry.uid));
+    _requireValidIds('plan_templates', templates.map((entry) => entry.uid));
+    _requireValidIds('weights', weights.map((entry) => entry.uid));
+    _requireValidIds('water', water.map((entry) => entry.uid));
+    _requireValidIds('electrolytes', electrolytes.map((entry) => entry.uid));
+    _requireValidIds('blood', blood.map((entry) => entry.uid));
+    _requireValidIds('body', body.map((entry) => entry.uid));
+    _requireValidIds('notes', notes.map((entry) => entry.uid));
+    _requireValidIds('config', config.map((entry) => entry.key));
+    _requireValidIds('feedback', feedback.map((entry) => entry.uid));
+
     // IDs from the file must not be reused: SQLite would either collide with
     // existing rows or leave gaps. Insert everything with id 0 and keep the
     // stable `uid` fields instead; only notes need their `fastId` remapped to
@@ -265,6 +298,20 @@ class BackupService {
       water: water.length,
       electrolytes: electrolytes.length,
     );
+  }
+
+  /// Rejects empty and repeated identifiers before any row is written; SQLite
+  /// would otherwise report a raw constraint error to the user.
+  static void _requireValidIds(String section, Iterable<String> ids) {
+    final seen = <String>{};
+    for (final id in ids) {
+      if (id.trim().isEmpty || !seen.add(id)) {
+        throw BackupException(
+          'Plik backupu jest uszkodzony: pusty lub powtórzony identyfikator '
+          'w sekcji "$section".',
+        );
+      }
+    }
   }
 
   static String _two(int value) => value.toString().padLeft(2, '0');

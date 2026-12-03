@@ -32,6 +32,7 @@ class SettingsScreen extends WatchingWidget {
   Widget build(BuildContext context) {
     final app = watchIt<AppController>();
     final theme = Theme.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
@@ -336,7 +337,18 @@ class SettingsScreen extends WatchingWidget {
                   value: app.notificationsEnabled,
                   onChanged: (value) async {
                     if (value) {
-                      await di<NotificationService>().requestPermission();
+                      final granted = await di<NotificationService>()
+                          .requestPermission();
+                      if (!granted) {
+                        // Keep the switch off: claiming notifications are on
+                        // while Android blocks them would be a lie.
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text('notifications_blocked'.tr()),
+                          ),
+                        );
+                        return;
+                      }
                     }
                     await app.setNotificationsEnabled(value);
                   },

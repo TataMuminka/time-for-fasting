@@ -236,6 +236,39 @@ void main() {
     );
   });
 
+  test('rejects records with an empty or repeated uid', () async {
+    // A raw SQLite constraint error would tell the user nothing useful.
+    String payload(List<Map<String, dynamic>> fasts) => jsonEncode({
+      'format': BackupService.format,
+      'version': 1,
+      'data': {'fasts': fasts},
+    });
+
+    final empty = payload([
+      {'uid': '', 'start': '2026-01-01T08:00:00.000'},
+    ]);
+    final repeated = payload([
+      {'uid': 'same', 'start': '2026-01-01T08:00:00.000'},
+      {'uid': 'same', 'start': '2026-01-02T08:00:00.000'},
+    ]);
+
+    await expectLater(
+      BackupService(db, settings).importBytes(utf8.encode(empty)),
+      throwsA(
+        isA<BackupException>().having(
+          (error) => error.message,
+          'message',
+          contains('uszkodzony'),
+        ),
+      ),
+    );
+    await expectLater(
+      BackupService(db, settings).importBytes(utf8.encode(repeated)),
+      throwsA(isA<BackupException>()),
+    );
+    expect(await db.select(db.fasts).get(), isEmpty);
+  });
+
   test('rejects files above the size limit', () async {
     final tooBig = List<int>.filled(BackupService.maxFileBytes + 1, 0);
 

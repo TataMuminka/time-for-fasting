@@ -1,9 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 
 /// Contract between Dart and the Android host. Mirrors the project's
 /// native bridge channel.
+///
+/// Only the calls the app actually makes are kept here; the Android side still
+/// answers a few older channels until it is cleaned up in a separate pass.
 class NativeBridge {
   NativeBridge({MethodChannel? channel})
     : _channel =
@@ -11,21 +12,6 @@ class NativeBridge {
           const MethodChannel('com.proboszcz.czasnapost/native_bridge');
 
   final MethodChannel _channel;
-
-  Future<bool> isNotificationsAllowed() async =>
-      await _channel.invokeMethod<bool>('isNotificationsAllowed') ?? false;
-
-  Future<bool> requestNotificationPermission() async =>
-      await _channel.invokeMethod<bool>(
-        'requestPermissionToSendNotifications',
-      ) ??
-      false;
-
-  Future<bool> requestExactAlarmPermission() async =>
-      await _channel.invokeMethod<bool>('requestExactAlarmPermission') ?? false;
-
-  Future<bool> showNotificationConfigPage() async =>
-      await _channel.invokeMethod<bool>('showNotificationConfigPage') ?? false;
 
   Future<List<int>?> materialYouColors() async {
     final raw = await _channel.invokeMethod<List<Object?>>(
@@ -51,33 +37,6 @@ class NativeBridge {
         'statusDescription': statusDescription,
         'alertsName': alertsName,
         'alertsDescription': alertsDescription,
-      }) ??
-      false;
-
-  Future<bool> updateContext(Map<String, Object?> context) async =>
-      await _channel.invokeMethod<bool>('updateContext', jsonEncode(context)) ??
-      false;
-
-  Future<bool> setActiveGroupId(String? groupId) async =>
-      await _channel.invokeMethod<bool>('setActiveGroupId', {
-        'groupId': groupId,
-      }) ??
-      false;
-
-  Future<Map<String, Object?>> drainPendingHistory() async {
-    final result = await _channel.invokeMethod<Map<Object?, Object?>>(
-      'drainPendingHistory',
-    );
-    return result?.map((key, value) => MapEntry(key.toString(), value)) ??
-        <String, Object?>{};
-  }
-
-  Future<bool> ackPendingHistory() async =>
-      await _channel.invokeMethod<bool>('ackPendingHistory') ?? false;
-
-  Future<bool> clearGroupNotifications(String groupId) async =>
-      await _channel.invokeMethod<bool>('clearGroupNotifications', {
-        'groupId': groupId,
       }) ??
       false;
 }
