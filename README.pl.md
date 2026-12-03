@@ -59,8 +59,7 @@ Ustawień jest zapamiętywany.
 ## Stan projektu
 
 Wersja 0.6.6 — `flutter analyze` bez uwag, 91 testów przechodzą, CI uruchamia oba
-przy każdym pushu. Historia zmian w [`CHANGELOG.md`](CHANGELOG.md), plan w
-[`docs/ROADMAP.md`](docs/ROADMAP.md).
+przy każdym pushu. Historia zmian w [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Dokumentacja
 
@@ -68,7 +67,6 @@ przy każdym pushu. Historia zmian w [`CHANGELOG.md`](CHANGELOG.md), plan w
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Warstwy, DI, baza, routing |
 | [`docs/PARITY.md`](docs/PARITY.md) | Macierz funkcji i status |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Priorytety i następne kroki |
 | [`docs/TESTING.md`](docs/TESTING.md) | Jak uruchamiać testy i co pokrywają |
 | [`docs/RELEASING.md`](docs/RELEASING.md) | Klucz podpisujący, proces wydania, czego nie publikować |
 | [`docs/MOVING.md`](docs/MOVING.md) | Przenoszenie projektu na inną maszynę |

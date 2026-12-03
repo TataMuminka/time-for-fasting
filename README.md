@@ -64,8 +64,7 @@ remembered.
 ## Project status
 
 Version 0.6.6 — `flutter analyze` clean, 91 tests passing, CI runs both on every
-push. See [`CHANGELOG.md`](CHANGELOG.md) for history and
-[`docs/ROADMAP.md`](docs/ROADMAP.md) for what comes next.
+push. See [`CHANGELOG.md`](CHANGELOG.md) for history.
 
 ## Documentation
 
@@ -73,7 +72,6 @@ push. See [`CHANGELOG.md`](CHANGELOG.md) for history and
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, dependency injection, database, routing |
 | [`docs/PARITY.md`](docs/PARITY.md) | Feature matrix and status |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Priorities and next steps |
 | [`docs/TESTING.md`](docs/TESTING.md) | How to run the tests and what they cover |
 | [`docs/RELEASING.md`](docs/RELEASING.md) | Signing key, release process, what never to publish |
 | [`docs/MOVING.md`](docs/MOVING.md) | Moving the project to another machine |
