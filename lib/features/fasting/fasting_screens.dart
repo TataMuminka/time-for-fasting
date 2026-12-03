@@ -50,6 +50,15 @@ class DashboardScreen extends WatchingWidget {
     final fast = watchIt<FastController>();
     final plan = watchIt<PlanController>();
     final app = watchIt<AppController>();
+
+    if (fast.takeCycleStoppedNotice()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text('cycle_paused_after_gap'.tr())));
+      });
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final accentColors = app.materialYouEnabled

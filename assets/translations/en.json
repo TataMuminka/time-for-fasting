@@ -63,6 +63,7 @@
   "current_weight": "Current weight",
   "custom_fast_note": "The fast will be saved from the selected start. You can end it earlier.",
   "customize": "Customize",
+  "cycle_paused_after_gap": "The plan stopped after a break in use. Choose a plan to resume.",
   "daily_sum": "Day total",
   "dark": "Dark",
   "data": "Data",

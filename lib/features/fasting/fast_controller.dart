@@ -12,6 +12,20 @@ import '../../app/controllers/app_controller.dart';
 import '../plans/plan_controller.dart';
 import 'fast_stages.dart';
 
+
+/// A boundary that passed longer than [grace] ago is not replayed: the app was
+/// not running, and starting a fast retroactively would invent data.
+bool mayStartFastAt(
+  DateTime now,
+  DateTime boundary, {
+  Duration grace = const Duration(minutes: 15),
+}) => !now.isBefore(boundary) && now.difference(boundary) <= grace;
+
+/// After a fast ends, the eating window may still be running. A template that
+/// loops with no eating hours never leaves this window open.
+bool eatingWindowOpen(DateTime now, DateTime fastEnd, int eatHours) =>
+    eatHours > 0 && !now.isAfter(fastEnd.add(Duration(hours: eatHours)));
+
 class FastController extends ChangeNotifier with WidgetsBindingObserver {
   FastController(
     this._repository,
@@ -47,6 +61,19 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _nativeHandledTransitionAt;
   DateTime? _suppressTransitionSoundUntil;
   bool _reconciling = false;
+
+  /// A transition older than this means the app was not running; replaying it
+  /// would invent fasts the user never did.
+  static const _catchUpGrace = Duration(minutes: 15);
+
+  bool _cycleStoppedByGap = false;
+
+  /// True once, right after a cycle was stopped because of a long gap.
+  bool takeCycleStoppedNotice() {
+    if (!_cycleStoppedByGap) return false;
+    _cycleStoppedByGap = false;
+    return true;
+  }
 
   Future<void> init() async {
     WidgetsBinding.instance.addObserver(this);
@@ -354,6 +381,11 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
         cycleNext != null &&
         !now.isBefore(cycleNext)) {
       await _consumeNativeTransition();
+      if (!mayStartFastAt(now, cycleNext, grace: _catchUpGrace)) {
+        await _stopCycleAfterGap();
+        notifyListeners();
+        return;
+      }
       await _startNextCycleFast(cycleNext);
       return;
     }
@@ -374,21 +406,30 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
     _reconciling = true;
     var changed = false;
     try {
-      var guard = 0;
-      while (guard++ < 500) {
-        final fast = activeFast;
-        if (fast != null) {
-          final next = fast.start.add(fast.targetDuration);
-          if (now.isBefore(next)) break;
+      final fast = activeFast;
+      if (fast != null) {
+        final next = fast.start.add(fast.targetDuration);
+        if (!now.isBefore(next)) {
+          // Closing a fast that was really running is not invented data.
           await _completeCycleFast(next, silent: true);
           changed = true;
-          continue;
+          final eatHours = _planController.cycleEatHours;
+          if (!eatingWindowOpen(now, next, eatHours)) {
+            // The eating window is over too: do not start a fast retroactively.
+            await _stopCycleAfterGap();
+          }
         }
-        if (!_planController.isCycleEating) break;
+      } else if (_planController.isCycleEating) {
         final next = _planController.cycleNextAt;
-        if (next == null || now.isBefore(next)) break;
-        await _startNextCycleFast(next, silent: true);
-        changed = true;
+        if (next != null && !now.isBefore(next)) {
+          if (!mayStartFastAt(now, next, grace: _catchUpGrace)) {
+            await _stopCycleAfterGap();
+            changed = true;
+          } else {
+            await _startNextCycleFast(next, silent: true);
+            changed = true;
+          }
+        }
       }
     } finally {
       _reconciling = false;
@@ -403,6 +444,11 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(_updatePersistent(force: true));
     }
     return changed;
+  }
+
+  Future<void> _stopCycleAfterGap() async {
+    await _planController.stopCycle();
+    _cycleStoppedByGap = true;
   }
 
   Future<void> _completeCycleFast(DateTime end, {bool silent = false}) async {

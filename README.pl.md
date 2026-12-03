@@ -56,7 +56,7 @@ Ustawień jest zapamiętywany.
 
 ## Stan projektu
 
-Wersja 0.6.2 — `flutter analyze` bez uwag, 83 testy przechodzą, CI uruchamia oba
+Wersja 0.6.3 — `flutter analyze` bez uwag, 90 testów przechodzą, CI uruchamia oba
 przy każdym pushu. Historia zmian w [`CHANGELOG.md`](CHANGELOG.md), plan w
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

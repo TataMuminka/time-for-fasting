@@ -155,10 +155,11 @@ class PlanController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Ends the current cycle but keeps the template's loop setting, so starting
+  /// the same plan again loops without creating a duplicate plan.
   Future<void> stopCycle() async {
     final plan = activePlan;
     if (plan == null) return;
-    plan.loopEnabled = false;
     plan.cyclePhase = null;
     plan.cyclePhaseStartedAt = null;
     plan.cycleNextAt = null;

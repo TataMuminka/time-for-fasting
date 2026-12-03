@@ -1,5 +1,14 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.6.3+11 — 2026-12-03
+
+### Naprawione
+- **Cykl nie dopisuje postów, których nie było.** Po dłuższej przerwie w używaniu aplikacji plan nie jest już „doganiany” wpisami z datami wstecz. Zamykany jest tylko post, który naprawdę trwał; jeśli okno jedzenia też minęło, cykl się zatrzymuje, a użytkownik widzi komunikat „Plan zatrzymany po przerwie…”. Nowy post startuje wyłącznie wtedy, gdy granica minęła nie dawniej niż 15 minut (spóźniony alarm).
+- **Ręczne „Zakończ post” nie wyłącza pętli na zawsze.** Zatrzymanie cyklu czyści tylko jego stan; ustawienie „zapętlaj szablon” zostaje, więc ponowny wybór tego samego planu znów działa w pętli, bez tworzenia nowego planu.
+
+### Dodane
+- 5 testów reguł nadrabiania i zatrzymania cyklu (razem 90).
+
 ## 0.6.2+10 — 2026-12-03
 
 ### Zmienione
