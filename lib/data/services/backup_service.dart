@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -104,15 +105,22 @@ class BackupService {
     };
   }
 
+  /// File name suggested in the save dialog and used for the shared copy.
+  String suggestedFileName([DateTime? now]) {
+    final stamp = now ?? DateTime.now();
+    return 'Czas-na-Post-backup-'
+        '${stamp.year}${_two(stamp.month)}${_two(stamp.day)}-'
+        '${_two(stamp.hour)}${_two(stamp.minute)}.json';
+  }
+
+  /// The whole backup as UTF-8 JSON, ready for a system save dialog. Writing it
+  /// this way keeps the file on the phone instead of forcing a share.
+  Future<Uint8List> buildBackupBytes() async =>
+      Uint8List.fromList(utf8.encode(jsonEncode(await buildBackup())));
+
   Future<File> writeBackupFile() async {
-    final now = DateTime.now();
-    final stamp =
-        '${now.year}${_two(now.month)}${_two(now.day)}-'
-        '${_two(now.hour)}${_two(now.minute)}';
     final directory = await getTemporaryDirectory();
-    final file = File(
-      p.join(directory.path, 'Czas-na-Post-backup-$stamp.json'),
-    );
+    final file = File(p.join(directory.path, suggestedFileName()));
     await file.writeAsString(
       const JsonEncoder.withIndent('  ').convert(await buildBackup()),
       flush: true,

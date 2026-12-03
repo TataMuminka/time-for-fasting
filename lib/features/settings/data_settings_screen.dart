@@ -126,6 +126,27 @@ class DataSettingsScreen extends WatchingWidget {
       }
     }
 
+    Future<void> saveBackup() async {
+      try {
+        final service = di<BackupService>();
+        final bytes = await service.buildBackupBytes();
+        final saved = await FilePicker.saveFile(
+          fileName: service.suggestedFileName(),
+          bytes: bytes,
+          mimeType: 'application/json',
+          dialogTitle: 'save_backup'.tr(),
+        );
+        if (saved == null) return;
+        messenger.showSnackBar(SnackBar(content: Text('backup_saved'.tr())));
+      } on BackupException catch (error) {
+        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+      } catch (error) {
+        messenger.showSnackBar(
+          SnackBar(content: Text('${'backup_error'.tr()}: $error')),
+        );
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text('data'.tr())),
       body: ListView(
@@ -135,6 +156,17 @@ class DataSettingsScreen extends WatchingWidget {
           AppCard(
             child: Column(
               children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.save_alt,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: Text('save_backup'.tr()),
+                  subtitle: Text('save_backup_subtitle'.tr()),
+                  onTap: saveBackup,
+                ),
+                const Divider(height: 20),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(

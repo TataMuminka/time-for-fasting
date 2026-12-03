@@ -189,6 +189,19 @@ void main() {
     expect(repo.history().single.uid, 'source');
   });
 
+  test('exports bytes under a predictable file name', () async {
+    // Saving through the system dialog must not require sharing the file.
+    final service = BackupService(db, settings);
+    final bytes = await service.buildBackupBytes();
+    final decoded = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+
+    expect(decoded['format'], BackupService.format);
+    expect(
+      service.suggestedFileName(DateTime(2026, 5, 1, 9, 7)),
+      'Czas-na-Post-backup-20260501-0907.json',
+    );
+  });
+
   test('accepts a minimal backup without optional sections', () async {
     final payload = jsonEncode({
       'format': BackupService.format,
