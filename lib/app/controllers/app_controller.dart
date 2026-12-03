@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 
 import '../../data/repositories/settings_repository.dart';
 import '../../data/services/native_bridge.dart';
 import '../../shared/units.dart';
+import '../locale_resolution.dart';
 import '../theme.dart';
 
 const historySections = <String>['posts', 'blood', 'weight', 'notes'];
@@ -35,7 +37,7 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
   ThemeMode themeMode = ThemeMode.dark;
   String themeKey = AppThemes.lucentOrng.key;
   String ringAccentKey = AppAccents.amber.key;
-  Locale locale = const Locale('pl');
+  Locale locale = const Locale('en');
   bool onboardingComplete = false;
   String userName = '';
   UnitSystem unitSystem = UnitSystem.europe;
@@ -64,7 +66,13 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     themeKey = AppThemes.all.any((option) => option.key == storedTheme)
         ? storedTheme
         : AppThemes.legacyAccentKey(_settings.accentColor);
-    locale = Locale(_settings.locale);
+    final languageCode = resolveInitialLocale(
+      stored: _settings.localeOrNull,
+      system: PlatformDispatcher.instance.locale.languageCode,
+    );
+    // The resolved language is not stored: without an explicit choice the app
+    // keeps following the system language on every launch.
+    locale = Locale(languageCode);
     await _syncNativeLocale();
     onboardingComplete = _settings.onboardingComplete;
     userName = _settings.userName;

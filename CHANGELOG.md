@@ -1,5 +1,15 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.6.2+10 — 2026-12-03
+
+### Zmienione
+- **Język przy pierwszym uruchomieniu pochodzi z systemu.** Polski telefon → polski, niemiecki → niemiecki, hindi → hindi; każdy inny język → angielski. Wcześniej domyślnie włączał się polski niezależnie od ustawień telefonu.
+- Wybór języka w Ustawieniach nadal ma pierwszeństwo i jest zapamiętywany. Dopóki użytkownik nic nie wybierze, aplikacja podąża za językiem systemu przy każdym starcie.
+- Treści powiadomień używają tego samego języka co interfejs.
+
+### Jakość
+- `flutter test` 83/83 (4 nowe testy wyboru języka).
+
 ## 0.6.1+9 — 2026-12-03
 
 ### Naprawione

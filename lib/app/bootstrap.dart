@@ -20,6 +20,7 @@ import '../features/onboarding/onboarding_controller.dart';
 import '../features/plans/plan_controller.dart';
 import '../features/tracking/tracking_controller.dart';
 import 'app.dart';
+import 'locale_resolution.dart';
 import 'controllers/app_controller.dart';
 
 Future<void> bootstrap() async {
@@ -90,11 +91,8 @@ Future<void> bootstrap() async {
 
   runApp(
     EasyLocalization(
-      supportedLocales: const [
-        Locale('pl'),
-        Locale('en'),
-        Locale('hi'),
-        Locale('de'),
+      supportedLocales: [
+        for (final code in supportedLanguageCodes) Locale(code),
       ],
       path: 'assets/translations',
       fallbackLocale: const Locale('pl'),

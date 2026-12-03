@@ -60,7 +60,10 @@ class SettingsRepository {
   Future<void> setAppTheme(String value) =>
       _prefs.setString(appThemeKey, value);
 
-  String get locale => _prefs.getString(localeKey) ?? 'pl';
+  /// Saved language, or null when the user never chose one.
+  String? get localeOrNull => _prefs.getString(localeKey);
+
+  String get locale => localeOrNull ?? 'pl';
   Future<void> setLocale(String value) => _prefs.setString(localeKey, value);
 
   String? get goal => _prefs.getString(goalKey);

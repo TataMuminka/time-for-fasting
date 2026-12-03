@@ -524,7 +524,8 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
 
   String _text(String key, [String? arg]) {
     final values = _notificationTexts[key]!;
-    var text = values[_settings.locale] ?? values['en']!;
+    final language = _app?.locale.languageCode ?? _settings.locale;
+    var text = values[language] ?? values['en']!;
     if (arg != null) text = text.replaceFirst('{}', arg);
     return text;
   }
