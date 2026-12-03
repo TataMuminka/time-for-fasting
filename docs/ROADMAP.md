@@ -70,3 +70,26 @@
 - [x] Dodać język niemiecki (0.5.0).
 - [ ] Dalsze różnicowanie wyglądu nowej gałęzi.
 - [ ] Ewentualne widgety Android i Wear OS.
+
+## Google Play — świadomie nieplanowane
+
+Dystrybucja: publiczne repozytorium GPL-3.0 i uniwersalny APK w GitHub Releases.
+Publikacja w Google Play **nie jest planowana**; aplikacja ma być dopieszczana, a nie
+sprzedawana w sklepie.
+
+Gdyby temat kiedyś wrócił, trzeba spełnić warunki, których dziś nie spełniamy:
+
+- `AndroidManifest.xml` deklaruje `SCHEDULE_EXACT_ALARM` **oraz** `USE_EXACT_ALARM`.
+  Play pozwala na `USE_EXACT_ALARM` tylko aplikacjom, których główną funkcją jest zegar
+  alarmowy lub kalendarz; aplikacja do postu jest tu na granicy i wymagałaby deklaracji
+  w formularzu uprawnień.
+- Ścieżka proszenia o zgodę na dokładne alarmy (`NotificationService.requestExactAlarmPermission`)
+  istnieje, ale **nie jest wywoływana** — dziś działa dzięki automatycznemu nadaniu
+  `USE_EXACT_ALARM` na Androidzie 13+. Po jego usunięciu trzeba by prosić o
+  `SCHEDULE_EXACT_ALARM` przy pierwszym starcie pętli i obsłużyć odmowę alarmem
+  niedokładnym zamiast braku alarmu.
+- Dodatkowo wymagane: podpis release własnym kluczem (`docs/RELEASING.md`), formularz
+  „Data safety”, aktualny `targetSdk` oraz oświadczenie, że aplikacja nie jest wyrobem
+  medycznym.
+
+Dla F-Droid i GitHub Releases powyższe punkty nie mają znaczenia.
