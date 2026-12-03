@@ -1,5 +1,13 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.6.6+14 — 2026-12-03
+
+### Dodane
+- W **Ustawieniach** pod wyborem języka widnieje informacja, że hindi i niemiecki są tłumaczone eksperymentalnie i mogą zawierać błędy. Komunikat przetłumaczony na cztery języki.
+
+### Jakość
+- `flutter test` 91/91.
+
 ## 0.6.5+13 — 2026-12-03
 
 ### Naprawione

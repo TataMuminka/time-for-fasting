@@ -265,6 +265,13 @@ class SettingsScreen extends WatchingWidget {
                       ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  'languages_experimental'.tr(),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
