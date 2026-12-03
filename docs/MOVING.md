@@ -193,7 +193,7 @@ SHA-256 obecnego APK:
 
 - **2026-11-01:** odtworzenie źródeł z backupu `czas_na_post-20261101-1705/`,
   weryfikacja sum, konfiguracja `local.properties`, `tools/dev_setup.sh`.
-  Szczegóły: `internal/NEW-MACHINE.md`.
+  Szczegóły: lokalne notatki `docs/internal/NEW-MACHINE.md` (nie są publikowane).
 - **2026-11-19:** dodano `tools/export_project.sh` (archiwum z niecommitowanymi
   zmianami), zweryfikowano rozpakowanie, testy i build release na czystej kopii.
 - **2026-11-19 (druga maszyna):** archiwum rozpakowane do
