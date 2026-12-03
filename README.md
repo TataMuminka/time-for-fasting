@@ -57,6 +57,10 @@ Polish, English, Hindi and German. On the first launch the interface follows the
 system language and falls back to English; a language picked in the settings is
 remembered.
 
+> **Note:** Polish and English are the primary languages. The Hindi and German
+> translations are newer and **experimental** — wording, plurals or layouts may
+> still be wrong in places. Corrections and reports are welcome.
+
 ## Project status
 
 Version 0.6.5 — `flutter analyze` clean, 91 tests passing, CI runs both on every

@@ -54,6 +54,8 @@ Polski, angielski, hindi i niemiecki. Przy pierwszym uruchomieniu interfejs idzi
 za językiem systemu, a gdy ten nie jest obsługiwany — po angielsku. Wybór z
 Ustawień jest zapamiętywany.
 
+> **Uwaga:** polski i angielski są językami podstawowymi. Tłumaczenia **hindi i niemieckie są nowe i eksperymentalne** — miejscami mogą się jeszcze zdarzyć błędne sformułowania, odmiana lub układ. Poprawki i zgłoszenia są mile widziane.
+
 ## Stan projektu
 
 Wersja 0.6.5 — `flutter analyze` bez uwag, 91 testów przechodzą, CI uruchamia oba
