@@ -40,8 +40,9 @@ Oczekiwane: `CN=Czas na Post`, a nie `CN=Android Debug`.
 1. Podbij `version:` w `pubspec.yaml` (np. `0.5.1+7` → `0.6.0+8`).
 2. Dopisz sekcję w `CHANGELOG.md` z datą.
 3. `flutter analyze` i `flutter test` — oba muszą być zielone.
-4. `tools/release_apk.sh` — buduje universal APK, kopiuje do `~/Pobrane/` i archiwum,
-   wypisuje SHA-256.
+4. `tools/release_apk.sh` — buduje **jeden uniwersalny APK** (wszystkie ABI w jednym
+   pliku), kopiuje do `~/Pobrane/` i archiwum, wypisuje SHA-256. Podział na ABI nie jest
+   wspierany: jedno wydanie to jeden plik, jedna suma i jeden link do pobrania.
 5. Sprawdź uprawnienia: w APK release **nie może** być `INTERNET`.
 6. Opublikuj APK w GitHub Releases razem z sumą SHA-256 i wpisem z changelogu.
 7. Źródła dla danego wydania: `git archive --format=tar.gz --prefix=czas-na-post-<wersja>/ v<wersja> -o czas-na-post-<wersja>.tar.gz`.

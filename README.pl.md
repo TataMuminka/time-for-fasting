@@ -35,7 +35,7 @@ flutter pub get
 dart run build_runner build        # generowanie kodu drift
 flutter analyze
 flutter test
-flutter build apk --release        # build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release        # jeden uniwersalny APK na wszystkie ABI
 ```
 
 Release jest podpisany kluczem debug, dopóki `android/key.properties` nie wskaże
