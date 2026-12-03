@@ -8,6 +8,9 @@ on:
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
+    env:
+      # Exercise daylight-saving behaviour in the date and statistics code.
+      TZ: Europe/Warsaw
     steps:
       - uses: actions/checkout@v4
 

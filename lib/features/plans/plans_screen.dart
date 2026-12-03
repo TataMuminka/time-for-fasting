@@ -346,7 +346,7 @@ class _TemplateDialogState extends State<_TemplateDialog> {
                         suffixText: 'h',
                       ),
                       validator: (value) =>
-                          _validateHours(value, min: 0, max: 24),
+                          _validateHours(value, min: _loop ? 1 : 0, max: 24),
                     ),
                   ),
                 ],

@@ -101,12 +101,12 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
     var cursor = DateTime.now();
     cursor = DateTime(cursor.year, cursor.month, cursor.day);
     if (!days.contains(cursor)) {
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     }
     var value = 0;
     while (days.contains(cursor)) {
       value++;
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
     }
     return value;
   }
@@ -307,6 +307,7 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _tick() async {
+    if (_reconciling) return;
     final now = DateTime.now();
     if (await _reconcileLoop(now)) return;
     final fast = activeFast;

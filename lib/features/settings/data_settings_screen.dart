@@ -29,17 +29,22 @@ class DataSettingsScreen extends WatchingWidget {
       try {
         final service = di<BackupService>();
         final file = await service.writeBackupFile();
-        final result = await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path, mimeType: 'application/json')],
-            subject: '${'app_name'.tr()} — backup',
-            text: 'backup_share_hint'.tr(),
-          ),
-        );
-        if (result.status != ShareResultStatus.dismissed) {
-          messenger.showSnackBar(
-            SnackBar(content: Text('backup_exported'.tr())),
+        try {
+          final result = await SharePlus.instance.share(
+            ShareParams(
+              files: [XFile(file.path, mimeType: 'application/json')],
+              subject: '${'app_name'.tr()} — backup',
+              text: 'backup_share_hint'.tr(),
+            ),
           );
+          if (result.status != ShareResultStatus.dismissed) {
+            messenger.showSnackBar(
+              SnackBar(content: Text('backup_exported'.tr())),
+            );
+          }
+        } finally {
+          // The export holds health data; do not leave it in the temp folder.
+          if (await file.exists()) await file.delete();
         }
       } catch (error) {
         messenger.showSnackBar(

@@ -180,7 +180,7 @@ class SettingsRepository {
     final lastDay = DateTime(last.year, last.month, last.day);
     while (!cursor.isAfter(lastDay)) {
       days.add(_statsDayKey(cursor));
-      cursor = cursor.add(const Duration(days: 1));
+      cursor = DateTime(cursor.year, cursor.month, cursor.day + 1);
     }
     return days;
   }

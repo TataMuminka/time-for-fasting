@@ -39,6 +39,19 @@ void main() {
       expect(settings.statsDays, 3);
     });
 
+    test('a fast over the autumn clock change counts every day', () async {
+      // 22:00 + 40 h ends on 2026-10-26 at 13:00 in Europe/Warsaw, where the
+      // 25th lasts 25 hours. Day arithmetic based on 24 h durations skipped the
+      // last day; the test is meaningful when TZ has a DST change (see CI).
+      final settings = SettingsRepository(await _freshPrefs());
+      await settings.recordCompletedFast(
+        start: DateTime(2026, 10, 24, 22),
+        minutes: 40 * 60,
+      );
+
+      expect(settings.statsDays, 3);
+    });
+
     test('ensureStatsFromHistory initialises once and never overwrites', () async {
       final settings = SettingsRepository(await _freshPrefs());
       final history = [
