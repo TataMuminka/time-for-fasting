@@ -37,7 +37,11 @@ Future<void> bootstrap() async {
 
   final documents = await getApplicationDocumentsDirectory();
   final db = AppDatabase(
-    NativeDatabase(File(p.join(documents.path, 'czas_na_post.sqlite'))),
+    // Queries and the import run on a background isolate; the UI isolate only
+    // waits for results, so a large history cannot stall the frame loop.
+    NativeDatabase.createInBackground(
+      File(p.join(documents.path, 'czas_na_post.sqlite')),
+    ),
   );
 
   final fastRepository = FastRepository(db);

@@ -1,5 +1,13 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.6.4+12 — 2026-12-03
+
+### Naprawione
+- **Import backupu zatrzymuje timer postu.** Przed wczytaniem danych kontroler postu jest wstrzymywany, a po zakończeniu wznawiany; wcześniej tick mógł w trakcie importu zapisać post ze starym identyfikatorem i nadpisać świeżo przywrócony rekord.
+
+### Zmienione
+- **Baza działa na osobnym wątku** (`NativeDatabase.createInBackground`). Zapytania i import nie blokują już wątku interfejsu, więc długa historia nie powoduje zacięć animacji.
+
 ## 0.6.3+11 — 2026-12-03
 
 ### Naprawione

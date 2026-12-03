@@ -69,17 +69,24 @@ class DataSettingsScreen extends WatchingWidget {
         );
         if (picked == null) return;
         final bytes = await picked.readAsBytes();
-        final summary = await di<BackupService>().importBytes(bytes);
-        // The repositories cache their rows in memory, so the import has to
-        // refresh them before the controllers read the new data.
-        await di<FastRepository>().load();
-        await di<PlanRepository>().load();
-        await di<PlanTemplateRepository>().load();
-        await di<TrackingRepository>().load();
-        await app.reloadSettings();
-        await di<PlanController>().init();
-        await di<FastController>().reload();
-        di<TrackingController>().reload();
+        final fastController = di<FastController>();
+        late final BackupSummary summary;
+        // A running tick could write with ids that the import is replacing.
+        fastController.pause();
+        try {
+          summary = await di<BackupService>().importBytes(bytes);
+          // The repositories cache their rows in memory, so the import has to
+          // refresh them before the controllers read the new data.
+          await di<FastRepository>().load();
+          await di<PlanRepository>().load();
+          await di<PlanTemplateRepository>().load();
+          await di<TrackingRepository>().load();
+          await app.reloadSettings();
+          await di<PlanController>().init();
+          di<TrackingController>().reload();
+        } finally {
+          await fastController.resume();
+        }
         if (!context.mounted) return;
         context.setLocale(Locale(app.locale.languageCode));
         await showDialog<void>(

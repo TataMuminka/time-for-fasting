@@ -61,6 +61,7 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _nativeHandledTransitionAt;
   DateTime? _suppressTransitionSoundUntil;
   bool _reconciling = false;
+  bool _paused = false;
 
   /// A transition older than this means the app was not running; replaying it
   /// would invent fasts the user never did.
@@ -334,7 +335,7 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _tick() async {
-    if (_reconciling) return;
+    if (_paused || _reconciling) return;
     final now = DateTime.now();
     if (await _reconcileLoop(now)) return;
     final fast = activeFast;
@@ -529,6 +530,19 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> refreshNotifications() async {
     await _updatePersistent(force: true);
+  }
+
+  /// Stops the timer while something else rewrites the database (a backup
+  /// import); otherwise a tick could write with ids that no longer exist.
+  void pause() {
+    _paused = true;
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> resume() async {
+    _paused = false;
+    await reload();
   }
 
   Future<void> reload() async {
