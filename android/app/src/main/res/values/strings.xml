@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Czas na Post</string>
+    <string name="channel_fasting_status">Status postu</string>
+    <string name="channel_fasting_status_desc">Stały status postu w pasku powiadomień</string>
+    <string name="channel_fasting_alerts">Alerty faz postu</string>
+    <string name="channel_fasting_alerts_desc">Dźwięk na koniec postu i początek nowego postu</string>
+</resources>

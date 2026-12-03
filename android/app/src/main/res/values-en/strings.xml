@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Time for Fasting</string>
+    <string name="channel_fasting_status">Fasting status</string>
+    <string name="channel_fasting_status_desc">Persistent fasting status in the notification bar</string>
+    <string name="channel_fasting_alerts">Fasting phase alerts</string>
+    <string name="channel_fasting_alerts_desc">Sound at the end of a fast and the start of a new fast</string>
+</resources>

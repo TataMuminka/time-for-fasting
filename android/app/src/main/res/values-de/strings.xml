@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Zeit zum Fasten</string>
+    <string name="channel_fasting_status">Fastenstatus</string>
+    <string name="channel_fasting_status_desc">Dauerhafter Fastenstatus in der Benachrichtigungsleiste</string>
+    <string name="channel_fasting_alerts">Fastenphasen-Hinweise</string>
+    <string name="channel_fasting_alerts_desc">Ton am Ende des Fastens und beim Start eines neuen Fastens</string>
+</resources>

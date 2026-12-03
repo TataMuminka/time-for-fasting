@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">समय उपवास का</string>
+    <string name="channel_fasting_status">उपवास स्थिति</string>
+    <string name="channel_fasting_status_desc">सूचना बार में लगातार उपवास स्थिति</string>
+    <string name="channel_fasting_alerts">उपवास चरण अलर्ट</string>
+    <string name="channel_fasting_alerts_desc">उपवास के अंत और नए उपवास की शुरुआत पर ध्वनि</string>
+</resources>
