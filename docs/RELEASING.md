@@ -29,11 +29,21 @@ Weryfikacja, że build użył właściwego klucza:
 
 ```bash
 tools/release_apk.sh
-"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs \
-  build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Oczekiwane: `CN=Czas na Post`, a nie `CN=Android Debug`.
+Skrypt sam sprawdza certyfikat przez `apksigner` i **przerywa**, jeśli APK jest
+podpisany kluczem debug. Świadome wydanie debug wymaga flagi `--allow-debug-key`
+i nie powinno trafić do publicznych wydań.
+
+Odcisk klucza release (SHA-256 certyfikatu), do porównania przez użytkowników:
+
+```text
+af0d9410d47886b4919d49526f21799d6517d560f7ea538c79429cf32ce13040
+```
+
+Od wydania 0.7.0 każdy publiczny APK ma być podpisany tym kluczem. Wcześniejsze
+wydania (0.5.1–0.6.6) były podpisane kluczem debug, dlatego aktualizacja z nich
+wymaga odinstalowania aplikacji i przywrócenia danych z backupu JSON.
 
 ## Każde wydanie
 

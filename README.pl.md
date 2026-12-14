@@ -58,7 +58,7 @@ Ustawień jest zapamiętywany.
 
 ## Stan projektu
 
-Wersja 0.6.6 — `flutter analyze` bez uwag, 91 testów przechodzą, CI uruchamia oba
+Wersja 0.7.0 — `flutter analyze` bez uwag, 91 testów przechodzą, CI uruchamia oba
 przy każdym pushu. Historia zmian w [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Dokumentacja

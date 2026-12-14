@@ -43,6 +43,12 @@ tar \
   --exclude="$NAME/android/.cxx" \
   --exclude="$NAME/android/app/.cxx" \
   --exclude="$NAME/android/local.properties" \
+  --exclude="$NAME/android/key.properties" \
+  --exclude='*.jks' \
+  --exclude='*.keystore' \
+  --exclude="$NAME/review" \
+  --exclude="$NAME/docs/internal" \
+  --exclude="$NAME/.trash" \
   --exclude="$NAME/.flutter-plugins-dependencies" \
   --exclude='*.log' \
   -czf "$OUT" \

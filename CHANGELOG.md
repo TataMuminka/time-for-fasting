@@ -1,5 +1,18 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.7.0+15 — 2026-12-14
+
+### Wydanie podpisane własnym kluczem
+- APK jest podpisany **kluczem release** (certyfikat `CN=Czas na Post`), a nie kluczem debug. `tools/release_apk.sh` sprawdza certyfikat przez `apksigner` i **przerywa**, jeśli wykryje klucz debug.
+- **Aktualizacja wymaga odinstalowania** aplikacji: podpis jest inny niż w wersjach 0.5.1–0.6.6, więc Android nie pozwoli nadpisać instalacji. Kolejność: eksport JSON → odinstalowanie → instalacja 0.7.0 → import JSON.
+- `allowBackup` pozostaje wyłączone, więc odinstalowanie kasuje bazę — bez eksportu dane przepadają.
+
+### Naprawione
+- `tools/export_project.sh` nie pakuje już `android/key.properties`, `*.jks`, `*.keystore`, `review/` i `docs/internal/`; wcześniej archiwum przenoszenia zawierało hasło do klucza podpisującego.
+
+### Jakość
+- `flutter test` 92/92, `flutter analyze` bez uwag.
+
 ## 0.6.6+14 — 2026-12-03
 
 ### Dodane

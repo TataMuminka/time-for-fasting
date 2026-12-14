@@ -5,7 +5,7 @@
 # ABI (arm64-v8a, armeabi-v7a, x86, x86_64) and keeps one file, one checksum and
 # one download link. Per-ABI splits are deliberately not supported.
 #
-# Usage: tools/release_apk.sh
+# Usage: tools/release_apk.sh [--allow-debug-key]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,6 +25,30 @@ echo "== Czas na Post $VERSION+$BUILD (universal) =="
 flutter build apk --release
 
 APK="$ROOT/build/app/outputs/flutter-apk/app-release.apk"
+
+# A release signed with the debug key cannot replace an existing install and
+# would have to be uninstalled first, taking the database with it.
+APKSIGNER="$(ls -d "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
+if [ -z "${APKSIGNER}" ]; then
+  echo "BŁĄD: nie znaleziono apksigner w ${ANDROID_HOME}/build-tools" >&2
+  exit 1
+fi
+SIGN_INFO="$("${APKSIGNER}" verify --print-certs "${APK}" 2>/dev/null || true)"
+CERT_DN="$(printf '%s\n' "${SIGN_INFO}" | grep -m1 'certificate DN' || true)"
+if [ -z "${CERT_DN}" ]; then
+  echo "BŁĄD: nie udało się odczytać certyfikatu APK." >&2
+  exit 1
+fi
+echo "${CERT_DN}"
+case "${CERT_DN}" in
+  *"CN=Android Debug"*)
+    echo "BŁĄD: APK jest podpisany kluczem debug." >&2
+    echo "Utwórz android/key.properties (tools/gen_keystore.sh) albo użyj --allow-debug-key." >&2
+    if [ "${1:-}" != "--allow-debug-key" ]; then
+      exit 1
+    fi
+    ;;
+esac
 TARGET="$OUT/${APP_NAME}-${VERSION}-universal.apk"
 
 cp "$APK" "$TARGET"
