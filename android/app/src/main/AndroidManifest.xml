@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
 
     <application
         android:allowBackup="false"
@@ -39,10 +39,17 @@
         <receiver
             android:name=".ProgressRefreshReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".FastEndReceiver"
+            android:exported="false" />
         <service
             android:name=".FastingForegroundService"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Ongoing user-visible fasting timer: keeps the persistent notification's progress bar current while a fast or a repeating fasting cycle runs." />
+        </service>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

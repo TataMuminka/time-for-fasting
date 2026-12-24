@@ -63,7 +63,7 @@ remembered.
 
 ## Project status
 
-Version 0.7.0 — `flutter analyze` clean, 91 tests passing, CI runs both on every
+Version 0.7.1 — `flutter analyze` clean, 95 tests passing, CI runs both on every
 push. See [`CHANGELOG.md`](CHANGELOG.md) for history.
 
 ## Documentation

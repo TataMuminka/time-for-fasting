@@ -58,6 +58,7 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
   DateTime _lastPersistentUpdate = DateTime.fromMillisecondsSinceEpoch(0);
   bool _backgroundServiceRunning = false;
   String? _scheduledLoopKey;
+  String? _scheduledFastEndKey;
   DateTime? _nativeHandledTransitionAt;
   DateTime? _suppressTransitionSoundUntil;
   bool _reconciling = false;
@@ -359,18 +360,29 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       if (!_notified &&
-          !isScheduled &&
           currentElapsed >= Duration(minutes: fast.plannedMinutes) &&
           _settings.notificationsEnabled) {
         _notified = true;
-        unawaited(
-          _notifications.showFastComplete(
-            title: _text('fast_completed'),
-            body: _text('fast_completed_body', '${fast.targetHours}'),
-            sound: _settings.soundFastEnd,
-            accentColor: _accentColor,
-          ),
+        final plannedEnd = fast.start.add(
+          Duration(minutes: fast.plannedMinutes),
         );
+        // If the native alarm already showed the alert, do not repeat it.
+        final nativeAt = _nativeHandledTransitionAt;
+        final shownNatively =
+            nativeAt != null &&
+            nativeAt.difference(plannedEnd).abs() <
+                const Duration(minutes: 10);
+        if (!shownNatively) {
+          unawaited(
+            _notifications.showFastComplete(
+              title: _text('fast_completed'),
+              body: _text('fast_completed_body', '${fast.targetHours}'),
+              sound: _settings.soundFastEnd,
+              accentColor: _accentColor,
+            ),
+          );
+        }
+        unawaited(_notifications.markTransitionHandled(plannedEnd));
       }
       unawaited(_updatePersistent());
       notifyListeners();
@@ -661,18 +673,57 @@ class FastController extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
+  /// One alarm for the end of a single (non-looping) fast. The Flutter ticker
+  /// is stopped while the app is in the background, so without it the "fast
+  /// completed" alert appeared only after the app was opened again.
+  Future<void> _syncFastEndAlarm() async {
+    final fast = activeFast;
+    final loop = _planController.activePlanLoops;
+    if (fast == null || loop) {
+      if (_scheduledFastEndKey != null) {
+        _scheduledFastEndKey = null;
+        await _notifications.cancelFastEndAlarm();
+      }
+      return;
+    }
+    final plannedEnd = fast.start.add(Duration(minutes: fast.plannedMinutes));
+    final title = _text('fast_completed');
+    final body = _text('fast_completed_body', '${fast.targetHours}');
+    final sound = _settings.soundFastEnd;
+    final key =
+        '${plannedEnd.millisecondsSinceEpoch}|$title|$body|$sound|$_accentColor';
+    if (key == _scheduledFastEndKey) return;
+    _scheduledFastEndKey = key;
+    await _notifications.scheduleFastEndAlarm(
+      at: plannedEnd,
+      title: title,
+      body: body,
+      sound: sound,
+      accentColor: _accentColor,
+    );
+  }
+
   Future<void> _updatePersistent({bool force = false}) async {
     try {
-      if (!_settings.persistentNotification ||
-          !_settings.notificationsEnabled) {
+      if (!_settings.notificationsEnabled) {
         await _notifications.cancelPersistentFast();
         await _syncBackgroundService(enabled: false);
         _scheduledLoopKey = null;
         await _notifications.cancelLoopAlarm();
+        _scheduledFastEndKey = null;
+        await _notifications.cancelFastEndAlarm();
         return;
       }
-      await _syncBackgroundService(enabled: true);
+      // The persistent card is one setting; phase alerts and the end-of-fast
+      // alarm are another. Turning the card off must not silence them.
+      final showCard = _settings.persistentNotification;
+      await _syncBackgroundService(enabled: showCard);
       await _syncLoopAlarm();
+      await _syncFastEndAlarm();
+      if (!showCard) {
+        await _notifications.cancelPersistentFast();
+        return;
+      }
       final now = DateTime.now();
       if (!force &&
           now.difference(_lastPersistentUpdate) < const Duration(seconds: 30)) {

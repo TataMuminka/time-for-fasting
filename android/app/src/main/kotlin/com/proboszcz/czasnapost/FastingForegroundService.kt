@@ -2,6 +2,8 @@ package com.proboszcz.czasnapost
 
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -38,6 +40,16 @@ class FastingForegroundService : Service() {
         super.onDestroy()
     }
 
+    /**
+     * The system gives only a few seconds after onTimeout() before it throws
+     * ForegroundServiceDidNotStopInTimeException. Keep the card visible
+     * (the periodic alarm refreshes it) and stop the service in time.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopForeground(STOP_FOREGROUND_DETACH)
+        stopSelf()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -45,10 +57,16 @@ class FastingForegroundService : Service() {
             return START_NOT_STICKY
         }
         try {
-            startForeground(
-                FastingNotificationManager.PROGRESS_ID,
-                FastingNotificationManager.buildFromSaved(this),
-            )
+            val notification = FastingNotificationManager.buildFromSaved(this)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    FastingNotificationManager.PROGRESS_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else {
+                startForeground(FastingNotificationManager.PROGRESS_ID, notification)
+            }
         } catch (_: Throwable) {
             // Notification permission can be revoked while the service runs.
             stopSelf()

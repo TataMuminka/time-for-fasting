@@ -1,5 +1,13 @@
 # Changelog — Czas na Post / Time for Fasting
 
+## 0.7.1+16 — 2026-12-24
+
+### Naprawione
+- **System nie kończy już aplikacji po wyczerpaniu limitu usługi w tle.** Usługa pierwszoplanowa miała typ `dataSync`, który od Androida 15 może działać łącznie 6 godzin w ciągu doby; po przekroczeniu limitu system zamykał proces wyjątkiem `ForegroundServiceDidNotStopInTimeException` (zgłoszenie z Androida 17, targetSdk 36). Usługa ma teraz typ `specialUse` — właściwy dla stałego licznika postu — więc limit jej nie dotyczy. Dodano też `onTimeout`, który zatrzymuje usługę w wyznaczonym czasie, zostawiając widoczne powiadomienie i alarm odświeżający pasek postępu.
+
+### Jakość
+- `flutter analyze` bez uwag, `flutter test` 92/92.
+
 ## 0.7.0+15 — 2026-12-14
 
 ### Wydanie podpisane własnym kluczem

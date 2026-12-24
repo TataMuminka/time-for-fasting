@@ -192,6 +192,34 @@ class NotificationService {
     }
   }
 
+  Future<void> scheduleFastEndAlarm({
+    required DateTime at,
+    required String title,
+    required String body,
+    required bool sound,
+    int accentColor = 0xFF2DD4BF,
+  }) async {
+    try {
+      await _nativeChannel.invokeMethod<bool>('scheduleFastEndAlarm', {
+        'atMillis': at.millisecondsSinceEpoch,
+        'title': title,
+        'body': body,
+        'sound': sound,
+        'accentColor': accentColor,
+      });
+    } catch (_) {
+      // Native alarm scheduling is optional.
+    }
+  }
+
+  Future<void> cancelFastEndAlarm() async {
+    try {
+      await _nativeChannel.invokeMethod<bool>('cancelFastEndAlarm');
+    } catch (_) {
+      // Native alarm scheduling is optional.
+    }
+  }
+
   Future<void> cancelLoopAlarm() async {
     try {
       await _nativeChannel.invokeMethod<bool>('cancelLoopAlarm');

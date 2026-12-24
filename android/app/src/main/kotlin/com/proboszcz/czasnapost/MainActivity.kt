@@ -285,6 +285,48 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(true)
                     }
+                    "scheduleFastEndAlarm" -> {
+                        val args = call.arguments as? Map<*, *>
+                        val at = (args?.get("atMillis") as? Number)?.toLong() ?: 0L
+                        if (at <= 0L) {
+                            result.success(false)
+                        } else {
+                            prefs.edit()
+                                .putLong(FastEndReceiver.KEY_SCHEDULED_AT, at)
+                                .apply()
+                            val title = args?.get("title") as? String ?: ""
+                            val body = args?.get("body") as? String ?: ""
+                            val sound = args?.get("sound") as? Boolean ?: true
+                            val accent = (args?.get("accentColor") as? Number)?.toInt()
+                                ?: 0xFF2DD4BF.toInt()
+                            val intent = Intent(this, FastEndReceiver::class.java).apply {
+                                action = FastEndReceiver.ACTION_FAST_END
+                                putExtra("scheduled_at", at)
+                                putExtra("title", title)
+                                putExtra("body", body)
+                                putExtra("sound", sound)
+                                putExtra("accent_color", accent)
+                            }
+                            val pending = PendingIntent.getBroadcast(
+                                this,
+                                FastEndReceiver.REQUEST_CODE,
+                                intent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                            )
+                            val manager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                            if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
+                                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                            } else {
+                                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                            }
+                            result.success(true)
+                        }
+                    }
+                    "cancelFastEndAlarm" -> {
+                        prefs.edit().remove(FastEndReceiver.KEY_SCHEDULED_AT).apply()
+                        FastEndReceiver.cancel(this)
+                        result.success(true)
+                    }
                     "cancelLoopAlarm" -> {
                         val alarmIntent = Intent(this, LoopAlarmReceiver::class.java).apply {
                             action = LoopAlarmReceiver.ACTION_LOOP
